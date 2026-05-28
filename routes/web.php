@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 /*
@@ -23,11 +22,8 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-// LOGIN
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
-
-// LOGOUT
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 /*
@@ -38,22 +34,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth'])->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | ADMIN DASHBOARD
-    |--------------------------------------------------------------------------
-    */
-
+    // DASHBOARD ADMIN
     Route::get('/admin/dashboard', [AdminController::class, 'index'])
         ->middleware('admin')
         ->name('admin.dashboard');
 
-    /*
-    |--------------------------------------------------------------------------
-    | CRUD USUARIOS (SOLO ADMIN)
-    |--------------------------------------------------------------------------
-    */
-
+    // CRUD USUARIOS ADMIN
     Route::middleware(['auth', 'admin'])->group(function () {
 
         Route::get('/admin/users', [AdminUserController::class, 'index'])
@@ -75,13 +61,9 @@ Route::middleware(['auth'])->group(function () {
             ->name('admin.users.destroy');
     });
 
-    /*
-    |--------------------------------------------------------------------------
-    | USUARIO NORMAL
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/profile', [UserController::class, 'index'])
-        ->name('user.profile');
+    // PERFIL USUARIO (SIN CONTROLLER PARA EVITAR ERROR)
+    Route::get('/profile', function () {
+        return view('user.profile');
+    })->name('user.profile');
 
 });
