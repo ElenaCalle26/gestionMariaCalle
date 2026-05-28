@@ -9,15 +9,20 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-    // MOSTRAR DASHBOARD
+    // DASHBOARD
     public function index()
     {
         $users = User::all();
-
         return view('admin.dashboard', compact('users'));
     }
 
-    // CREAR USUARIO
+    // FORM CREAR
+    public function create()
+    {
+        return view('admin.create');
+    }
+
+    // GUARDAR USUARIO
     public function store(Request $request)
     {
         $request->validate([
@@ -36,21 +41,44 @@ class AdminController extends Controller
             'role' => $request->role,
         ]);
 
-        return back()->with('success', 'Usuario creado correctamente');
+        return redirect('/admin/dashboard');
     }
 
-    // ELIMINAR USUARIO
+    // FORM EDITAR
+    public function edit($id)
+    {
+        $user = User::findOrFail($id);
+        return view('admin.edit', compact('user'));
+    }
+
+    // ACTUALIZAR
+    public function update(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $user->name = $request->name;
+        $user->username = $request->username;
+        $user->email = $request->email;
+        $user->role = $request->role;
+
+        if ($request->password) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        return redirect('/admin/dashboard');
+    }
+
+    // ELIMINAR
     public function destroy(User $user)
     {
         if ($user->id == Auth::id()) {
-
-            return back()->withErrors([
-                'error' => 'No puedes eliminar tu propia cuenta'
-            ]);
+            return back()->withErrors(['error' => 'No puedes eliminarte a ti mismo']);
         }
 
         $user->delete();
 
-        return back()->with('success', 'Usuario eliminado');
+        return back();
     }
 }

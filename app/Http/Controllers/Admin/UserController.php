@@ -22,6 +22,14 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate([
+            'name' => 'required',
+            'username' => 'required|unique:users',
+            'email' => 'required|unique:users',
+            'password' => 'required|min:4',
+            'role' => 'required'
+        ]);
+
         User::create([
             'name' => $request->name,
             'username' => $request->username,
@@ -43,24 +51,23 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        $user->update([
-            'name' => $request->name,
-            'username' => $request->username,
-            'email' => $request->email,
-            'role' => $request->role,
-        ]);
+        $user->name = $request->name;
+        $user->username = $request->username;
+        $user->email = $request->email;
+        $user->role = $request->role;
 
         if ($request->password) {
             $user->password = Hash::make($request->password);
-            $user->save();
         }
+
+        $user->save();
 
         return redirect()->route('admin.users');
     }
 
     public function destroy($id)
     {
-        User::destroy($id);
+        User::findOrFail($id)->delete();
 
         return redirect()->route('admin.users');
     }
