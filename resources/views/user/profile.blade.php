@@ -32,7 +32,7 @@ body{
     font-weight:bold;
     margin-bottom:30px;
     text-align:center;
-    background:rgba(255,255,255,0.1);
+    background:hsla(0, 0%, 100%, 0.10);
     padding:15px;
     border-radius:5px;
 }

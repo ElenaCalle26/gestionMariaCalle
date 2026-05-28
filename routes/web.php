@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,7 +13,6 @@ use App\Http\Controllers\UserController;
 |--------------------------------------------------------------------------
 */
 
-// Cuando entren a "/" los manda al login
 Route::get('/', function () {
     return redirect('/login');
 });
@@ -23,10 +23,8 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-// MOSTRAR LOGIN
+// LOGIN
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-
-// PROCESAR LOGIN
 Route::post('/login', [AuthController::class, 'login']);
 
 // LOGOUT
@@ -42,7 +40,7 @@ Route::middleware(['auth'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | ADMIN (SOLO ADMIN)
+    | ADMIN DASHBOARD
     |--------------------------------------------------------------------------
     */
 
@@ -50,13 +48,32 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('admin')
         ->name('admin.dashboard');
 
-    Route::post('/admin/users', [AdminController::class, 'store'])
-        ->middleware('admin')
-        ->name('admin.users.store');
+    /*
+    |--------------------------------------------------------------------------
+    | CRUD USUARIOS (SOLO ADMIN)
+    |--------------------------------------------------------------------------
+    */
 
-    Route::delete('/admin/users/{user}', [AdminController::class, 'destroy'])
-        ->middleware('admin')
-        ->name('admin.users.destroy');
+    Route::middleware(['auth', 'admin'])->group(function () {
+
+        Route::get('/admin/users', [AdminUserController::class, 'index'])
+            ->name('admin.users');
+
+        Route::get('/admin/users/create', [AdminUserController::class, 'create'])
+            ->name('admin.users.create');
+
+        Route::post('/admin/users', [AdminUserController::class, 'store'])
+            ->name('admin.users.store');
+
+        Route::get('/admin/users/{id}/edit', [AdminUserController::class, 'edit'])
+            ->name('admin.users.edit');
+
+        Route::put('/admin/users/{id}', [AdminUserController::class, 'update'])
+            ->name('admin.users.update');
+
+        Route::delete('/admin/users/{id}', [AdminUserController::class, 'destroy'])
+            ->name('admin.users.destroy');
+    });
 
     /*
     |--------------------------------------------------------------------------
